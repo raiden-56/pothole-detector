@@ -1,0 +1,57 @@
+name: smartroad
+
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: smartroad
+      POSTGRES_USER: smartroad
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartroad}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartroad -d smartroad"]
+      interval: 5s
+      retries: 20
+
+  ai-service:
+    build: ./ai-service
+    environment:
+      MODEL_PATH: ${MODEL_PATH:-}            # e.g. /models/smartroad.onnx — empty = demo mode
+      MODEL_VERSION: ${MODEL_VERSION:-unversioned}
+      API_KEY: ${AI_SERVICE_API_KEY:-}
+    volumes: ["./ai-service/models:/models:ro"]
+    ports: ["8001:8001"]
+
+  backend:
+    build: ./backend
+    depends_on:
+      db: { condition: service_healthy }
+      ai-service: { condition: service_started }
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      DATABASE_URL: postgresql+psycopg://smartroad:${POSTGRES_PASSWORD:-smartroad}@db:5432/smartroad
+      AI_SERVICE_URL: http://ai-service:8001
+      AI_SERVICE_API_KEY: ${AI_SERVICE_API_KEY:-}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      TRUST_PROXY_HEADERS: "true"
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+      JWT_SECRET: ${JWT_SECRET:-change-me-jwt-secret}
+      MEDIA_URL_SECRET: ${MEDIA_URL_SECRET:-change-me-media-secret}
+      IP_HASH_SALT: ${IP_HASH_SALT:-change-me-ip-salt}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_KEY: ${SUPABASE_SERVICE_KEY:-}
+      SEED_SUPER_ADMIN_PASSWORD: ${SEED_SUPER_ADMIN_PASSWORD:-}
+      SEED_DEMO: ${SEED_DEMO:-0}
+    volumes: [media:/data/media]
+    ports: ["8000:8000"]
+
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["8080:80"]
+
+volumes:
+  pgdata:
+  media:

@@ -1,0 +1,25 @@
+# Python
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+backend/media/
+# Node
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+# ML artefacts and data (large, possibly licence-restricted)
+ai-service/models/*
+!ai-service/models/README.md
+datasets/
+runs/
+*.pt
+*.onnx
+# Secrets
+.env
+*.env.local
+*.tsbuildinfo
+frontend/dev-dist/
+.claude/

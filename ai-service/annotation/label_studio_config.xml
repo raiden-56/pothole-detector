@@ -1,0 +1,18 @@
+<!-- Label Studio (Apache-2.0) labeling config: Settings → Labeling Interface → Code.
+     Export as "YOLO" and merge with training/merge_datasets.py. Label names must stay exactly as below. -->
+<View>
+  <Header value="Draw a tight box around each road defect. Skip shadows, wet patches, manholes and road markings."/>
+  <Image name="image" value="$image" zoom="true" zoomControl="true" rotateControl="false"/>
+  <RectangleLabels name="label" toName="image" strokeWidth="2">
+    <Label value="pothole" background="#C2410C" hotkey="1"/>
+    <Label value="longitudinal_crack" background="#4D7C0F" hotkey="2"/>
+    <Label value="transverse_crack" background="#3F6212" hotkey="3"/>
+    <Label value="alligator_crack" background="#B45309" hotkey="4"/>
+    <Label value="surface_deterioration" background="#57534E" hotkey="5"/>
+    <Label value="damaged_patch" background="#9A3412" hotkey="6"/>
+  </RectangleLabels>
+  <Choices name="quality" toName="image" choice="single" showInline="true">
+    <Choice value="usable"/>
+    <Choice value="blurry / unusable"/>
+  </Choices>
+</View>

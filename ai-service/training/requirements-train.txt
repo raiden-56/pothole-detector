@@ -1,0 +1,8 @@
+# Training / export environment (Google Colab GPU recommended). AGPL-3.0: see docs/LICENSES.md
+ultralytics>=8.3,<9
+onnx>=1.16
+onnxslim>=0.1.31
+pyyaml>=6
+scikit-learn>=1.4
+tqdm>=4.66
+requests>=2.32
